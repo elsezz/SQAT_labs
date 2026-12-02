@@ -8,11 +8,13 @@
 |---|---|---|
 | `test-cases.xlsx` | аркуші «Test cases» (37 кейсів), «Coverage», «Review», «Test data» | Тест-аналітик |
 | `execution-log.xlsx` | «Run 2» (журнал прогону в Google Chrome, 25.11.2026), «Environment» | Інженер з тестування |
-| `bug-reports.md` | 15 звітів про дефекти за шаблоном 4.11 | Інженер з тестування |
+| `bug-reports.md` | 16 звітів про дефекти за шаблоном 4.11 з позначками рецензента | Інженер з тестування |
 | `issues/` | тексти тих самих звітів для GitHub Issues (заголовок і мітки в першому рядку) | Інженер з тестування |
 | `attachments/` | знімки екрана, імена за Bug ID | Інженер з тестування |
 | `task-board.md` | таблиця розподілу задач | Скрам-майстер |
 | `retro.md` | протокол ретро Start / Stop / Continue | Скрам-майстер |
+| `demo-script.md` | сценарій демо на 10 хв | Керівник тестування |
+| `blitz-prep.md` | короткі відповіді на 12 бліц-питань | уся команда |
 | [`.github/ISSUE_TEMPLATE/bug_report.md`](https://github.com/elsezz/SQAT_labs/blob/main/.github/ISSUE_TEMPLATE/bug_report.md) | шаблон issue | Інженер з тестування |
 
 Трекер: GitHub Issues репозиторію https://github.com/elsezz/SQAT_labs/issues?q=label%3Asprint%3A3 (мітки severity:blocker … severity:trivial, priority:P1 … priority:P3, status:new … status:reopened, sprint:3).
@@ -34,11 +36,11 @@ Run 2 виконує всі 37 кейсів у Google Chrome. Усі 14 дефе
 | passed | 22 |
 | failed | 15 |
 | blocked | 0 |
-| Дефектів усього | 15 |
-| за severity | Major 3, Normal 4, Minor 6, Trivial 2 |
-| за priority | P3 15 |
+| Дефектів усього | 16 (TC-033 виявив два: BUG-011, BUG-016) |
+| за severity | Major 6, Minor 8, Trivial 2 |
+| за priority | P3 16 |
 
-Норматив для 4 осіб: ≥20 кейсів, ≥8 звітів, ≥3 рівні severity. Виконано: 37 кейсів, 15 звітів, 4 рівні severity. Blocker і Critical не знайдено, P1/P2 немає. Спільний обліковий запис customer заблоковано чужими невдалими спробами входу, тому кейси з входом виконано на власному тестовому обліковому записі T3.
+Норматив для 4 осіб: ≥20 кейсів, ≥8 звітів, ≥3 рівні severity. Виконано: 37 кейсів, 16 звітів, 3 рівні severity за шкалою шаблону 9 (Major, Minor, Trivial). Blocker і Critical не знайдено, P1/P2 немає. Спільний обліковий запис customer заблоковано чужими невдалими спробами входу, тому кейси з входом виконано на власному тестовому обліковому записі T3.
 
 ## Покриття «вимога → кейси»
 
@@ -90,22 +92,25 @@ Run 2 виконує всі 37 кейсів у Google Chrome. Усі 14 дефе
 |---|---|---|---|---|
 | BUG-001 | [#1](https://github.com/elsezz/SQAT_labs/issues/1) | Major / P3 | Пошук: запит «hammer» не знаходить «Sledgehammer», хоча назва містить запит як підрядок (F-60) | TC-009 |
 | BUG-002 | [#2](https://github.com/elsezz/SQAT_labs/issues/2) | Major / P3 | Оформлення замовлення: на кроці «Sign in» гостю пропонується «Continue as Guest» без облікового запису (F-110, S-20) | TC-026 |
-| BUG-003 | [#3](https://github.com/elsezz/SQAT_labs/issues/3) | Normal / P3 | Контактна форма: вкладення обмежене файлами .txt розміром 0 КБ замість .txt/.pdf/.jpg/.png до 2 МБ (F-140) | TC-028 |
+| BUG-003 | [#3](https://github.com/elsezz/SQAT_labs/issues/3) | Major / P3 | Контактна форма: вкладення обмежене файлами .txt розміром 0 КБ замість .txt/.pdf/.jpg/.png до 2 МБ (F-140) | TC-028 |
 | BUG-004 | [#4](https://github.com/elsezz/SQAT_labs/issues/4) | Minor / P3 | Каталог: після зміни сортування на другій сторінці показано товари першої сторінки, а в навігації підсвічено «2» (F-70) | TC-016 |
-| BUG-005 | [#5](https://github.com/elsezz/SQAT_labs/issues/5) | Normal / P3 | Реєстрація: поле «House number» обов'язкове (зірочка і помилка «House number is required»), хоча за F-10 воно необов'язкове | TC-006, TC-004 |
+| BUG-005 | [#5](https://github.com/elsezz/SQAT_labs/issues/5) | Minor / P3 | Реєстрація: поле «House number» обов'язкове (зірочка і помилка «House number is required»), хоча за F-10 воно необов'язкове | TC-006, TC-004 |
 | BUG-006 | [#6](https://github.com/elsezz/SQAT_labs/issues/6) | Minor / P3 | Ширина 375 px: кнопка меню навігації має висоту 40 px, менше мінімальних 44×44 (U-30) | TC-030 |
 | BUG-007 | [#7](https://github.com/elsezz/SQAT_labs/issues/7) | Minor / P3 | Сторінка товару «Pliers»: зображення 427×640 у форматі AVIF замість ≥1000×1000 JPEG/WebP (GUI-80) | TC-031 |
 | BUG-008 | [#8](https://github.com/elsezz/SQAT_labs/issues/8) | Trivial / P3 | Сторінка товару: кнопка «−» поля «Quantity» активна при значенні 1 (GUI-30) | TC-018 |
 | BUG-009 | [#9](https://github.com/elsezz/SQAT_labs/issues/9) | Trivial / P3 | Сторінка товару: кнопка «+» поля «Quantity» активна при значенні 99 (GUI-30) | TC-019 |
 | BUG-010 | [#10](https://github.com/elsezz/SQAT_labs/issues/10) | Minor / P3 | Відновлення пароля: після надсилання форми замість повідомлення показано ключ перекладу «page.forgot-password.confirm» (F-30) | TC-007 |
-| BUG-011 | [#11](https://github.com/elsezz/SQAT_labs/issues/11) | Major / P3 | Оформлення замовлення: на кроці «Payment» немає підсумку замовлення (сума, знижки, доставка), рахунок створено без вартості доставки (F-110) | TC-033 |
-| BUG-012 | [#12](https://github.com/elsezz/SQAT_labs/issues/12) | Normal / P3 | Кабінет: у списку «Invoices» і на сторінці рахунку немає статусу замовлення (F-130) | TC-035 |
-| BUG-013 | [#13](https://github.com/elsezz/SQAT_labs/issues/13) | Normal / P3 | Реєстрація: після введення поштового індексу і номера будинку форма перезаписує вулицю, місто й область вигаданою адресою (Kris Greens, Tabithastad, Arizona) | TC-004, TC-005 |
+| BUG-011 | [#11](https://github.com/elsezz/SQAT_labs/issues/11) | Major / P3 | Оформлення замовлення: на кроці «Payment» немає підсумку замовлення — сум товарів, знижок і доставки (F-110) | TC-033 |
+| BUG-012 | [#12](https://github.com/elsezz/SQAT_labs/issues/12) | Minor / P3 | Кабінет: у списку «Invoices» і на сторінці рахунку немає статусу замовлення (F-130) | TC-035 |
+| BUG-013 | [#13](https://github.com/elsezz/SQAT_labs/issues/13) | Major / P3 | Реєстрація: після введення поштового індексу і номера будинку форма перезаписує вулицю, місто й область вигаданою адресою (Kris Greens, Tabithastad, Arizona) | TC-004, TC-005 |
 | BUG-014 | [#14](https://github.com/elsezz/SQAT_labs/issues/14) | Minor / P3 | Реєстрація: для пароля без спецсимволу показано хибне повідомлення «Password can not include invalid characters.» не під полем пароля | TC-005 |
 | BUG-015 | [#15](https://github.com/elsezz/SQAT_labs/issues/15) | Minor / P3 | Сторінка товару: введення -5 у поле «Quantity» дає 15 замість найближчої межі 1 (GUI-30) | TC-021 |
+| BUG-016 | [#16](https://github.com/elsezz/SQAT_labs/issues/16) | Major / P3 | Оформлення замовлення: рахунок-інвойс на суму менше 1500 створюється без вартості доставки 120.00 (F-110) | TC-033 |
 
 ## Рецензування
 
-Попередню перевірку за чек-листами 13.1 (37 кейсів) і 13.2 (14 звітів) виконано 25.11.2026: у 9 кейсах і 4 звітах знайдено зауваження, автор виправив усі, крім двох рекомендацій (TC-028 розділити, BUG-011 розділити), які залишено на рішення рецензента. Результати: аркуш «Review» у `test-cases.xlsx` і розділ «Перевірка за чек-листом 13.2» у `bug-reports.md`. Позначку рецензента (ПІБ, дата) ставить рецензент після перегляду; автор звіту не рецензує власні звіти.
+Тест-кейси: рецензент Пінчук К., 25.11.2026, чек-лист 13.1 — зауваження у 9 кейсах, виправлено всі, крім TC-028 (розділення перенесено на спринт 4); результати в аркуші «Review» `test-cases.xlsx`, усі 37 кейсів у статусі reviewed.
+
+Звіти про дефекти: рецензент Новосьолова О., 02.12.2026, чек-лист 13.2 — зауваження до BUG-004, BUG-005, BUG-011, BUG-013, усі виправлено; BUG-011 розділено на BUG-011 і BUG-016 (правило «один дефект — один звіт»). Позначка Reviewer стоїть у кожному звіті `bug-reports.md` та issue #1–#16; таблиця рецензування — у розділі «Рецензування звітів» `bug-reports.md`.
 
 Окремо зафіксовано, але не оформлено як дефект: під час першого виконання TC-017 сторінка товару з карткою «Out of stock» дозволяла додати його в кошик; через 10 хвилин поведінка стала правильною і не відтворюється (ймовірно, змінилися спільні дані demo). Звіт, що не відтворюється за текстом, не зараховується. У Run 2 (25.11.2026) TC-017 пройдено: кнопка недоступна.
