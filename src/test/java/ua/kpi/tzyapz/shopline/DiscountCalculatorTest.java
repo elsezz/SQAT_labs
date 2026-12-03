@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Юніт-тести калькулятора знижок та доставки DiscountCalculator (правила BL-50, BL-60).
- * Автор: Гаєвський А. · Рецензент: Сапронов А.
+ * Автор: Гаєвський А. · Рецензент: Новосьолова О.
  */
 @DisplayName("DiscountCalculator — знижка за обсяг та доставка (BL-50, BL-60)")
 class DiscountCalculatorTest {
@@ -29,10 +29,12 @@ class DiscountCalculatorTest {
         "0.00, 0",
         "1999.99, 0",
         "2000.00, 5",
+        "2000.01, 5",
         "4999.99, 5",
         "5000.00, 10",
         "9999.99, 10",
-        "10000.00, 15"
+        "10000.00, 15",
+        "10000.01, 15"
     })
     void volumeDiscountPercentBoundaries(String subtotal, int expectedPercent) {
         // Фіксує дефект BUG-019 на наборі 5000.00: у коді використано строго > 5000 замість >= 5000
