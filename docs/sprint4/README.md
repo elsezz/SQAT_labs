@@ -6,8 +6,8 @@
 
 | Показник | Норматив | Факт | Коментар |
 |---|---|---|---|
-| Юніт-тести JUnit 5 (параметризований метод = 1 тест) | ≥ 16 | 21 | `CartTest` (7), `DiscountCalculatorTest` (7), `PromoCodeValidatorTest` (7) |
-| Юніт-тести на кожного учасника | ≥ 3 | 3–7 | Сапронов А. — 7, Гаєвський А. — 7, Пінчук К. — 4, Новосьолова О. — 3 |
+| Юніт-тести JUnit 5 (параметризований метод = 1 тест) | ≥ 16 | 33 | `CartTest` (7), `DiscountCalculatorTest` (7), `PromoCodeValidatorTest` (7), `CartBoundaryTest` (4), `DiscountBoundaryTest` (4), `PromoCodeBoundaryTest` (4) |
+| Юніт-тести на кожного учасника | ≥ 3 | 7–11 | Сапронов А. — 11, Гаєвський А. — 7, Пінчук К. — 8, Новосьолова О. — 7 |
 | UI-сценарії WebDriver (`@Tag("ui")`) | ≥ 6 | 7 | `TC-001`, `TC-002`, `TC-036`, `TC-010`, `TC-011`, `TC-022`, `TC-023` |
 | Сценарії Selenium IDE (`*.side` + Java-експорт) | 1–2 | 2 | `selenium-ide/shopline.side` + `selenium-ide/export/ShopLineIdeExportTest.java` |
 | Знайдені дефекти модуля `v1` | ≥ 4 із 6 | 6 із 6 | `BUG-017` … `BUG-022` (по 1 «червоному» тесту на кожен дефект) |
@@ -17,6 +17,7 @@
 * [`coverage-matrix.md`](coverage-matrix.md) — матриця «BL-вимога / TC → правило → тест-метод → автор → рецензент»
 * [`ui-scenarios.md`](ui-scenarios.md) — специфікація кроків, локаторів та явних очікувань для 7 UI-тестів
 * [`surefire-summary.md`](surefire-summary.md) — протоколи запусків `mvn clean test` і `mvn test -DexcludedGroups=none`
+* [`code-review.md`](code-review.md) — протокол code review СМ
 * [`bug-reports.md`](bug-reports.md) — 6 звітів про дефекти модуля `v1` за шаблоном Спринта 3
 * [`task-board.md`](task-board.md) — розподіл задач Спринта 4 між учасниками команди
 * [`retro.md`](retro.md) — протокол ретроспективи Start / Stop / Continue
