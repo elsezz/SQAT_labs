@@ -53,7 +53,8 @@ class LoginTest {
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("first_name"))).sendKeys("T3-Ганна");
         driver.findElement(By.id("last_name")).sendKeys("Прикладова");
         driver.findElement(By.id("dob")).sendKeys("1995-05-15");
-        driver.findElement(By.id("street")).sendKeys("Testova St 1");
+        driver.findElement(By.id("street")).sendKeys("Testova St");
+        driver.findElement(By.id("house_number")).sendKeys("1");
         driver.findElement(By.id("postal_code")).sendKeys("01001");
         driver.findElement(By.id("city")).sendKeys("Kyiv");
         driver.findElement(By.id("state")).sendKeys("Kyiv");
