@@ -1,0 +1,45 @@
+{
+  "id": "b1f8c2a0-4e31-4a7c-9c12-shopline2026",
+  "version": "2.0",
+  "name": "ShopLine-Toolshop",
+  "url": "https://practicesoftwaretesting.com",
+  "tests": [
+    {
+      "id": "tc-002-invalid-login",
+      "name": "TC-002 Invalid Login",
+      "commands": [
+        { "id": "1", "command": "open", "target": "/auth/login", "value": "" },
+        { "id": "2", "command": "waitForElementVisible", "target": "id=email", "value": "10000" },
+        { "id": "3", "command": "type", "target": "id=email", "value": "t3.hanna.251126@example.com" },
+        { "id": "4", "command": "type", "target": "id=password", "value": "Wrong-pass1!" },
+        { "id": "5", "command": "click", "target": "css=[data-test='login-submit']", "value": "" },
+        { "id": "6", "command": "waitForElementVisible", "target": "css=[data-test='login-error']", "value": "10000" },
+        { "id": "7", "command": "assertText", "target": "css=[data-test='login-error']", "value": "Invalid email or password" }
+      ]
+    },
+    {
+      "id": "tc-010-empty-search",
+      "name": "TC-010 Empty Search",
+      "commands": [
+        { "id": "1", "command": "open", "target": "/", "value": "" },
+        { "id": "2", "command": "waitForElementVisible", "target": "css=[data-test='search-query']", "value": "10000" },
+        { "id": "3", "command": "type", "target": "css=[data-test='search-query']", "value": "zzqq" },
+        { "id": "4", "command": "click", "target": "css=[data-test='search-submit']", "value": "" },
+        { "id": "5", "command": "waitForElementVisible", "target": "css=[data-test='no-results']", "value": "10000" },
+        { "id": "6", "command": "verifyText", "target": "css=[data-test='no-results']", "value": "There are no products found." }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "suite-shopline",
+      "name": "ShopLine Smoke Suite",
+      "persistSession": false,
+      "parallel": false,
+      "timeout": 300,
+      "tests": ["tc-002-invalid-login", "tc-010-empty-search"]
+    }
+  ],
+  "urls": ["https://practicesoftwaretesting.com"],
+  "plugins": []
+}
