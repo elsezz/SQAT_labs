@@ -6,12 +6,12 @@
 |---|---|---|---|---|---|
 | `BL-10`, `BL-40` | Додавання валідних позицій, обчислення `subtotal` (HALF_UP) і `itemCount` | `CartTest#addValidItemsUpdatesSubtotalAndCount` | Сапронов А. | Новосьолова О. | Passed |
 | `BL-10` | Порожній SKU, ціна `<= 0`, кількість `<= 0` → `IllegalArgumentException` | `CartTest#invalidInputsThrowAndKeepCartUnchanged` | Сапронов А. | Новосьолова О. | Passed |
-| `BL-10` | Межа кількості: `qty = 100` (> 99) → `IllegalArgumentException` | `CartTest#quantityAboveMaxThrows` | Сапронов А. | Новосьолова О. | **Failed (`BUG-017`)** |
+| `BL-10` | Межа кількості: `qty = 100` (> 99) в `addItem` і `changeQty` → `IllegalArgumentException` | `CartTest#quantityAboveMaxThrows` | Сапронов А. | Новосьолова О. | **Failed (`BUG-017`)** |
 | `BL-20` | Повторне додавання SKU сумує кількість в одному рядку | `CartTest#addingSameSkuSumsQuantities` | Сапронов А. | Новосьолова О. | **Failed (`BUG-018`)** |
-| `BL-40` | `changeQty` оновлює кількість наявного рядка та підсумок | `CartTest#changeQtyUpdatesLineAndSubtotal` | Сапронов А. | Новосьолова О. | Passed |
+| `BL-40` | `changeQty` до верхньої межі `99` оновлює кількість рядка та підсумок | `CartTest#changeQtyUpdatesLineAndSubtotal` | Сапронов А. | Новосьолова О. | Passed |
 | `BL-40` | `removeItem` видаляє рядок; порожній кошик повертає `0.00` і `0` | `CartTest#removeItemDeletesRowAndEmptyCartReturnsZero` | Сапронов А. | Новосьолова О. | Passed |
 | `BL-40` | Відсутній SKU у `removeItem` / `changeQty` / `qtyOf` → `NoSuchElementException` | `CartTest#missingSkuOperationsThrowNoSuchElement` | Сапронов А. | Новосьолова О. | Passed |
-| `BL-50` | Пороги знижки за обсяг: `0`, `1999.99`, `2000.00`, `4999.99`, `5000.00`, `9999.99`, `10000.00` | `DiscountCalculatorTest#volumeDiscountPercentBoundaries` | Гаєвський А. | Новосьолова О. | **Failed (`BUG-019`)** |
+| `BL-50` | Пороги знижки за обсяг: `0`, `1999.99`, `2000.00`, `2000.01`, `4999.99`, `5000.00`, `9999.99`, `10000.00`, `10000.01` | `DiscountCalculatorTest#volumeDiscountPercentBoundaries` | Гаєвський А. | Новосьолова О. | **Failed (`BUG-019`)** |
 | `BL-50` | Сума `< 2000` грн → знижка `0.00` | `DiscountCalculatorTest#noDiscountBelowTwoThousand` | Гаєвський А. | Новосьолова О. | Passed |
 | `BL-50` | Округлення суми знижки до копійок за правилом `HALF_UP` | `DiscountCalculatorTest#volumeDiscountRoundsHalfUp` | Гаєвський А. | Новосьолова О. | **Failed (`BUG-020`)** |
 | `BL-50` | Застосовується лише найвищий рівень знижки (`15 %` для `10000.00`) | `DiscountCalculatorTest#onlyHighestDiscountTierApplies` | Гаєвський А. | Новосьолова О. | Passed |
