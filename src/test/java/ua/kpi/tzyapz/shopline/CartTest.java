@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Юніт-тести модуля кошика Cart (правила BL-10, BL-20, BL-40).
- * Автор: Сапронов А. · Рецензент: Гаєвський А.
+ * Автор: Сапронов А. · Рецензент: Новосьолова О.
  */
 @DisplayName("Cart — кошик покупця (BL-10, BL-20, BL-40)")
 class CartTest {
@@ -58,11 +58,17 @@ class CartTest {
     }
 
     @Test
-    @DisplayName("BL-10: кількість 100 перевищує максимум 99 → IllegalArgumentException [BUG-017]")
+    @DisplayName("BL-10: кількість 100 перевищує максимум 99 в addItem і changeQty → IllegalArgumentException [BUG-017]")
     void quantityAboveMaxThrows() {
         // Фіксує дефект BUG-017: у коді MAX_QTY = 100 замість 99 за BL-10
-        assertThrows(IllegalArgumentException.class,
-            () -> cart.addItem("HAM-010", "Молоток слюсарний", new BigDecimal("350.00"), 100));
+        cart.addItem("SAW-030", "Ножівка", new BigDecimal("90.00"), 1);
+
+        assertAll(
+            () -> assertThrows(IllegalArgumentException.class,
+                () -> cart.addItem("HAM-010", "Молоток слюсарний", new BigDecimal("350.00"), 100)),
+            () -> assertThrows(IllegalArgumentException.class,
+                () -> cart.changeQty("SAW-030", 100))
+        );
     }
 
     @Test
@@ -80,15 +86,15 @@ class CartTest {
     }
 
     @Test
-    @DisplayName("BL-40: changeQty змінює кількість наявного товару та перераховує підсумок")
+    @DisplayName("BL-10/BL-40: changeQty до верхньої межі 99 змінює кількість та перераховує підсумок")
     void changeQtyUpdatesLineAndSubtotal() {
         cart.addItem("PLR-020", "Плоскогубці", new BigDecimal("120.00"), 1);
-        cart.changeQty("PLR-020", 4);
+        cart.changeQty("PLR-020", 99);
 
         assertAll(
-            () -> assertEquals(4, cart.qtyOf("PLR-020")),
-            () -> assertEquals(4, cart.itemCount()),
-            () -> assertEquals(new BigDecimal("480.00"), cart.subtotal())
+            () -> assertEquals(99, cart.qtyOf("PLR-020")),
+            () -> assertEquals(99, cart.itemCount()),
+            () -> assertEquals(new BigDecimal("11880.00"), cart.subtotal())
         );
     }
 
