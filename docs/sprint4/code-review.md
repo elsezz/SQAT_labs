@@ -26,10 +26,10 @@
 | `PromoCodeValidatorTest` | Пінчук К., Новосьолова О. | Невалідні довжини 5 і 11 є; валідних меж 6 і 10 немає | Покрито в `PromoCodeBoundaryTest` | Закрите |
 | `PromoCodeBoundaryTest` | Сапронов А. | Валідні межі 6 і 10 символів, відсоток `0` і `51`, FIXED понад підсумок покриті | — | Прийнято |
 | `ui/LoginTest` | Сапронов А. | `registerFreshCustomer()` не заповнював обов'язкове поле House number (`BUG-005`), через що TC-001 не доходив до `/auth/login` | Додано `house_number` | Виправлено |
-| `ui/CatalogSearchTest` | Сапронов А. | Явні очікування, локатори `data-test` | — | Прийнято |
+| `ui/CatalogSearchTest` | Сапронов А. | Файл був порожнім (1 байт), тому TC-010 і TC-011 не виконувалися: повний прогін давав 5 UI-тестів замість 7 (виявлено під час фактичного запуску `mvn test -DexcludedGroups=none`) | Реалізовано 2 тести за специфікацією `ui-scenarios.md`; повторний прогін — `Tests run: 2, Failures: 0` | Виправлено |
 | `ui/CartUiTest` | Сапронов А. | XPath `//h5[normalize-space()='Pliers']` залежить від тексту товару | Замінити на локатор `data-test` | Відкрите |
 | `selenium-ide/shopline.side` | Сапронов А. | У README сценарії були вказані як `TC-001`, `TC-010`, а в `.side` записані `TC-002`, `TC-010` | Виправлено README | Виправлено |
 | `docs/sprint4/test-lead-plan.md` | Пінчук К. | У таблиці розподілу авторство `CartTest` і `PromoCodeValidatorTest` приписано Гаєвському А.; за README автори — Сапронов А. та Пінчук К. / Новосьолова О. | Таблицю узгоджено з README | Виправлено |
-| `docs/sprint4/surefire-summary.md` | Гаєвський А. | `Tests run: 7` на клас не відповідає Surefire: кожен рядок параметризованого тесту рахується окремо | Перезапустити `mvn clean test` і вставити фактичний вивід | Відкрите |
+| `docs/sprint4/surefire-summary.md` | Гаєвський А. | `Tests run: 7` на клас не відповідає Surefire: кожен рядок параметризованого тесту рахується окремо | Вставлено фактичний вивід від 05.12.2026: `mvn clean test` — 64 / 6, `mvn test -DexcludedGroups=none` — 71 / 6 | Виправлено |
 
 Підпис рецензента: Новосьолова Олександра (`elsezz`)
