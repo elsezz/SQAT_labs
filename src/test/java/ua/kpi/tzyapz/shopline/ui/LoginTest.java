@@ -14,19 +14,19 @@ import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * UI-тести автентифікації покупця у demo Toolshop (сценарії TC-001, TC-002, TC-036 спринта 3).
- * Автор: Сапронов А. · Рецензент: Новосьолова О.
- * Запуск: mvn test -DexcludedGroups=none -Dtest=LoginTest
+ * WebDriver UI-тести автентифікації (TC-001, TC-002, TC-036 зі спринта 3).
+ * Автор: Сапронов Анатолій (SDET).
  */
 @Tag("ui")
-@DisplayName("UI · Вхід покупця (TC-001, TC-002, TC-036)")
+@DisplayName("ШопЛайн UI: реєстрація, вхід та валідація форми логіну")
 class LoginTest {
 
-    private static final String BASE_URL = "https://practicesoftwaretesting.com";
+    private static final String BASE_URL = "https://practicesoftwaretesting.com/";
     private static final String PASSWORD = "Passw0rd!T3";
     private WebDriver driver;
     private WebDriverWait wait;
@@ -46,19 +46,21 @@ class LoginTest {
         }
     }
 
-    /** Реєструє тестовий обліковий запис T3, щоб тести не залежали від скидання бази demo. */
     private String registerFreshCustomer() {
-        String email = "t3.hanna." + System.currentTimeMillis() + "@example.com";
-        driver.get(BASE_URL + "/auth/register");
+        String email = "t3.hanna." + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
+        driver.get(BASE_URL + "auth/register");
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("first_name"))).sendKeys("T3-Ганна");
         driver.findElement(By.id("last_name")).sendKeys("Прикладова");
         driver.findElement(By.id("dob")).sendKeys("1995-05-15");
-        driver.findElement(By.id("street")).sendKeys("Testova St");
-        driver.findElement(By.id("house_number")).sendKeys("1");
-        driver.findElement(By.id("postal_code")).sendKeys("01001");
-        driver.findElement(By.id("city")).sendKeys("Kyiv");
-        driver.findElement(By.id("state")).sendKeys("Kyiv");
         new Select(driver.findElement(By.id("country"))).selectByValue("UA");
+        driver.findElement(By.id("postal_code")).sendKeys("01001");
+        driver.findElement(By.id("house_number")).sendKeys("1");
+        driver.findElement(By.id("street")).clear();
+        driver.findElement(By.id("street")).sendKeys("Testova St 1");
+        driver.findElement(By.id("city")).clear();
+        driver.findElement(By.id("city")).sendKeys("Kyiv");
+        driver.findElement(By.id("state")).clear();
+        driver.findElement(By.id("state")).sendKeys("Kyiv");
         driver.findElement(By.id("phone")).sendKeys("0001234567");
         driver.findElement(By.id("email")).sendKeys(email);
         driver.findElement(By.id("password")).sendKeys(PASSWORD);
@@ -68,54 +70,74 @@ class LoginTest {
     }
 
     @Test
-    @DisplayName("TC-001 (F-20): вхід покупця з коректними обліковими даними відкриває My account")
-    void validCustomerLoginOpensAccount() {
+    @DisplayName("TC-001: успішний вхід покупця відкриває кабінет, показує ім'я в меню та дозволяє вийти")
+    void validCustomerLoginOpensAccountAndSignsOut() {
         String email = registerFreshCustomer();
+
+        driver.get(BASE_URL);
+        wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector("[data-test='nav-sign-in']"))).click();
+        wait.until(ExpectedConditions.urlContains("/auth/login"));
 
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("email"))).sendKeys(email);
         driver.findElement(By.id("password")).sendKeys(PASSWORD);
         driver.findElement(By.cssSelector("[data-test='login-submit']")).click();
 
         wait.until(ExpectedConditions.urlContains("/account"));
-        String title = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("[data-test='page-title']"))).getText();
+        String pageTitle = wait.until(ExpectedConditions
+                .visibilityOfElementLocated(By.cssSelector("[data-test='page-title']"))).getText();
+        String userMenuText = wait.until(ExpectedConditions
+                .visibilityOfElementLocated(By.cssSelector("[data-test='nav-menu']"))).getText();
 
-        assertAll(
+        assertAll("Крок 4: перехід у кабінет і відображення імені користувача в меню",
             () -> assertTrue(driver.getCurrentUrl().contains("/account")),
-            () -> assertEquals("My account", title)
+            () -> assertEquals("My account", pageTitle),
+            () -> assertTrue(userMenuText.contains("T3-Ганна Прикладова"),
+                    "Очікувалось ім'я користувача в меню, отримано: " + userMenuText)
         );
+
+        // Крок 5: вихід із системи через меню користувача
+        driver.findElement(By.cssSelector("[data-test='nav-menu']")).click();
+        wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector("[data-test='nav-sign-out']"))).click();
+        String signInText = wait.until(ExpectedConditions
+                .visibilityOfElementLocated(By.cssSelector("[data-test='nav-sign-in']"))).getText();
+        assertEquals("Sign in", signInText);
     }
 
     @Test
-    @DisplayName("TC-002 (F-20): вхід із неправильним паролем відхиляється з повідомленням про помилку")
+    @DisplayName("TC-002: вхід із невірним паролем показує помилку та не створює сеанс")
     void invalidPasswordShowsErrorMessage() {
-        driver.get(BASE_URL + "/auth/login");
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("email"))).sendKeys("t3.hanna.251126@example.com");
+        String existingEmail = registerFreshCustomer();
+
+        driver.get(BASE_URL + "auth/login");
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("email"))).sendKeys(existingEmail);
         driver.findElement(By.id("password")).sendKeys("Wrong-pass1!");
         driver.findElement(By.cssSelector("[data-test='login-submit']")).click();
 
         String errorText = wait.until(ExpectedConditions
-            .visibilityOfElementLocated(By.cssSelector("[data-test='login-error']"))).getText();
+                .visibilityOfElementLocated(By.cssSelector("[data-test='login-error']"))).getText();
+        String signInText = driver.findElement(By.cssSelector("[data-test='nav-sign-in']")).getText();
 
-        assertAll(
-            () -> assertTrue(errorText.contains("Invalid email or password"), "Отримано текст: " + errorText),
-            () -> assertTrue(driver.getCurrentUrl().contains("/auth/login"))
+        assertAll("Крок 3: помилка входу та відсутність сеансу",
+            () -> assertTrue(errorText.contains("Invalid email or password"), "Текст помилки: " + errorText),
+            () -> assertTrue(driver.getCurrentUrl().contains("/auth/login")),
+            () -> assertEquals("Sign in", signInText)
         );
     }
 
     @Test
-    @DisplayName("TC-036 (GUI-50): надсилання порожньої форми входу показує помилки під обома полями")
-    void emptyLoginFormShowsValidationErrors() {
-        driver.get(BASE_URL + "/auth/login");
+    @DisplayName("TC-036: порожня форма входу показує повідомлення про обов'язковість під полями")
+    void emptyLoginFormShowsFieldErrors() {
+        driver.get(BASE_URL + "auth/login");
         wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector("[data-test='login-submit']"))).click();
 
         String emailError = wait.until(ExpectedConditions
-            .visibilityOfElementLocated(By.cssSelector("[data-test='email-error']"))).getText();
+                .visibilityOfElementLocated(By.cssSelector("[data-test='email-error']"))).getText();
         String passwordError = wait.until(ExpectedConditions
-            .visibilityOfElementLocated(By.cssSelector("[data-test='password-error']"))).getText();
+                .visibilityOfElementLocated(By.cssSelector("[data-test='password-error']"))).getText();
 
-        assertAll(
-            () -> assertFalse(emailError.isBlank()),
-            () -> assertFalse(passwordError.isBlank()),
+        assertAll("Помилки валідації порожніх полів форми входу",
+            () -> assertFalse(emailError.isBlank(), "Очікувалась помилка під полем Email"),
+            () -> assertFalse(passwordError.isBlank(), "Очікувалась помилка під полем Password"),
             () -> assertTrue(driver.getCurrentUrl().contains("/auth/login"))
         );
     }
