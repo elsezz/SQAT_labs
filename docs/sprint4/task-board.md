@@ -1,18 +1,21 @@
-# Таблиця розподілу задач (Спринт 4)
+# Таблиця розподілу задач — Спринт 4
 
-Ролі за графіком ротації: Пінчук К. — Керівник тестування (КТ); Новосьолова О. — Скрам-майстер / рецензент (СМ); Сапронов А. — Інженер з тестування (ІТ); Гаєвський А. — Тест-аналітик (ТА).
+Продукт: «ШопЛайн» · Команда: С (4 особи) · Мета: автоматизація юніт-тестів JUnit 5, сценаріїв Selenium WebDriver / IDE та фіксація дефектів модуля `v1`.
 
-| № | Задача | Виконавець | Рецензент | Статус | Артефакт |
+| № | Задача | Артефакт / файл | Виконавець | Рецензент | Статус |
 |---|---|---|---|---|---|
-| 1 | Ініціалізація Maven-проєкту, підключення модуля `shopline` v1 | Сапронов А. | Гаєвський А. | done | `pom.xml`, `.gitignore`, `src/main/...` |
-| 2 | Матриця покриття `BL-10`…`BL-80` та перелік UI-сценаріїв | Гаєвський А. | Пінчук К. | done | `docs/sprint4/coverage-matrix.md`, `ui-scenarios.md` |
-| 3 | Юніт-тести кошика `CartTest` (7 тестів) | Сапронов А. | Гаєвський А. | done | `src/test/.../CartTest.java` |
-| 4 | Юніт-тести знижок та доставки `DiscountCalculatorTest` (7 тестів) | Гаєвський А. | Сапронов А. | done | `src/test/.../DiscountCalculatorTest.java` |
-| 5 | Юніт-тести промокодів `PromoCodeValidatorTest` (частина 1, 4 тести) | Пінчук К. | Новосьолова О. | done | `src/test/.../PromoCodeValidatorTest.java` |
-| 6 | Юніт-тести промокодів `PromoCodeValidatorTest` (частина 2, 3 тести) | Новосьолова О. | Пінчук К. | done | `src/test/.../PromoCodeValidatorTest.java` |
-| 7 | Запис 2 сценаріїв у Selenium IDE та експорт у Java | Сапронов А. | Новосьолова О. | done | `selenium-ide/shopline.side`, `export/` |
-| 8 | UI-тести Selenium WebDriver (7 сценаріїв: вхід, пошук, кошик) | Сапронов А. | Новосьолова О. | done | `src/test/.../ui/*Test.java` |
-| 9 | Оформлення звітів про дефекти `BUG-017`…`BUG-022` | Сапронов А. | Новосьолова О. | done | `docs/sprint4/bug-reports.md` |
-| 10 | Code review усіх тест-класів за чек-листом 5.3 | Новосьолова О., Гаєвський А., Пінчук К. | — | done | `docs/sprint4/coverage-matrix.md` |
-| 11 | Зведення досьє v4, протокол Surefire та демо-сценарій | Пінчук К. | Гаєвський А. | done | `README.md`, `docs/sprint4/surefire-summary.md`, `demo-script.md` |
-| 12 | Протокол ретроспективи Start / Stop / Continue | Новосьолова О. | — | done | `docs/sprint4/retro.md` |
+| 1 | Юніт-тести базових операцій і повторного додавання в кошик (BL-10, BL-20, BL-40) | `src/test/java/ua/kpi/tzyapz/shopline/CartTest.java` | Гаєвський А. | Пінчук К. | done |
+| 2 | Граничні та негативні юніт-тести кошика (BL-10, BL-40) | `src/test/java/ua/kpi/tzyapz/shopline/CartBoundaryTest.java` | Пінчук К. | Сапронов А. | done |
+| 3 | Юніт-тести знижки за обсяг та доставки (BL-50, BL-60) | `src/test/java/ua/kpi/tzyapz/shopline/DiscountCalculatorTest.java` | Гаєвський А. | Новосьолова О. | done |
+| 4 | Граничні юніт-тести діапазонів знижок і доставки (BL-50, BL-60) | `src/test/java/ua/kpi/tzyapz/shopline/DiscountBoundaryTest.java` | Новосьолова О. | Пінчук К. | done |
+| 5 | Юніт-тести правил валідації та застосування промокодів (BL-70, BL-80) | `src/test/java/ua/kpi/tzyapz/shopline/PromoCodeValidatorTest.java` | Гаєвський А. | Сапронов А. | done |
+| 6 | Граничні юніт-тести довжини, меж значень і `null`-аргументів промокодів (BL-70) | `src/test/java/ua/kpi/tzyapz/shopline/PromoCodeBoundaryTest.java` | Сапронов А. | Новосьолова О. | done |
+| 7 | WebDriver UI-тести входу та валідації форми автентифікації (TC-001, TC-002, TC-036) | `src/test/java/ua/kpi/tzyapz/shopline/ui/LoginTest.java` | Сапронов А. | Новосьолова О. | done |
+| 8 | WebDriver UI-тести пошуку та очищення запиту в каталозі (TC-010, TC-011) | `src/test/java/ua/kpi/tzyapz/shopline/ui/CatalogSearchTest.java` | Сапронов А. | Новосьолова О. | done |
+| 9 | WebDriver UI-тести роботи з кошиком покупця (TC-022, TC-023) | `src/test/java/ua/kpi/tzyapz/shopline/ui/CartUiTest.java` | Сапронов А. | Пінчук К. | done |
+| 10 | Запис і перевірка сценаріїв у Selenium IDE та експорт чернетки | `selenium-ide/shopline.side`, `selenium-ide/export/` | Сапронов А. | Пінчук К. | done |
+| 11 | Складання матриці покриття вимог BL-10…BL-80 та сценаріїв UI | `docs/sprint4/coverage-matrix.md` | Гаєвський А. | Пінчук К. | done |
+| 12 | Опис покрокових UI-сценаріїв, локаторів і очікувань | `docs/sprint4/ui-scenarios.md` | Гаєвський А. | Сапронов А. | done |
+| 13 | Проведення прогонів Maven Surefire та оформлення протоколу | `docs/sprint4/surefire-summary.md` | Сапронов А. | Гаєвський А. | done |
+| 14 | Оформлення звітів про дефекти модуля `v1` у трекері (`module`) | GitHub Issues `#17`–`#23` (`BUG-017`…`BUG-023`) | Гаєвський А., Сапронов А. | Пінчук К., Новосьолова О. | done |
+| 15 | Перевірка тест-класів за чек-листом, оформлення розділу досьє та README | `docs/sprint4/code-review.md`, `docs/sprint4/README.md`, `README.md` | Новосьолова О., Пінчук К. | Гаєвський А. | done |
