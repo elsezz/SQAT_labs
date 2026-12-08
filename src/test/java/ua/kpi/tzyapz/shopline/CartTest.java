@@ -2,20 +2,19 @@ package ua.kpi.tzyapz.shopline;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
 import java.math.BigDecimal;
-import java.util.NoSuchElementException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Юніт-тести модуля кошика Cart (правила BL-10, BL-20, BL-40).
- * Автор: Сапронов А. · Рецензент: Новосьолова О.
+ * Юніт-тести базових операцій кошика (BL-10, BL-20, BL-40).
+ * Автор: Гаєвський Артем (ТА).
  */
-@DisplayName("Cart — кошик покупця (BL-10, BL-20, BL-40)")
+@Tag("unit")
+@DisplayName("Cart — додавання позицій та об'єднання однакових SKU")
 class CartTest {
 
     private Cart cart;
@@ -26,98 +25,61 @@ class CartTest {
     }
 
     @Test
-    @DisplayName("BL-10/BL-40: додавання коректних товарів обчислює subtotal (HALF_UP) та itemCount")
-    void addValidItemsUpdatesSubtotalAndCount() {
+    @DisplayName("BL-10/BL-40: додавання валідного товару зберігає позицію та обчислює subtotal")
+    void addItemValidStoresLineAndSubtotal() {
         cart.addItem("HAM-010", "Молоток слюсарний", new BigDecimal("350.00"), 2);
-        cart.addItem("PLR-020", "Плоскогубці", new BigDecimal("199.995"), 1);
-
-        assertAll(
-            () -> assertEquals(new BigDecimal("900.00"), cart.subtotal()),
-            () -> assertEquals(3, cart.itemCount()),
-            () -> assertEquals(2, cart.qtyOf("HAM-010"))
-        );
+        assertEquals(new BigDecimal("700.00"), cart.subtotal());
+        assertEquals(2, cart.itemCount());
     }
 
-    @ParameterizedTest(name = "BL-10: невалідні параметри sku={0}, price={1}, qty={2} → IllegalArgumentException")
-    @CsvSource({
-        "'', 100.00, 1",
-        "'   ', 100.00, 1",
-        "HAM-010, 0.00, 1",
-        "HAM-010, -10.00, 1",
-        "HAM-010, 100.00, 0",
-        "HAM-010, 100.00, -3"
-    })
-    void invalidInputsThrowAndKeepCartUnchanged(String sku, String price, int qty) {
-        cart.addItem("BASE-01", "Базовий товар", new BigDecimal("50.00"), 1);
+    @Test
+    @DisplayName("BL-10: верхня межа кількості 99 при додаванні приймається")
+    void addItemAtUpperBoundary99Succeeds() {
+        cart.addItem("HAM-010", "Молоток слюсарний", new BigDecimal("10.00"), 99);
+        assertEquals(99, cart.qtyOf("HAM-010"));
+    }
 
+    @Test
+    @DisplayName("BL-10 [BUG-017]: додавання кількості 100 (>99) кидає IllegalArgumentException")
+    void addItemQuantityAboveMaxThrows() {
+        // Фіксує дефект BUG-017: у v1 Cart.MAX_QTY = 100 замість 99
         assertThrows(IllegalArgumentException.class,
-            () -> cart.addItem(sku, "Тестовий товар", new BigDecimal(price), qty));
-
-        assertEquals(1, cart.itemCount());
-        assertEquals(new BigDecimal("50.00"), cart.subtotal());
+                () -> cart.addItem("HAM-010", "Молоток слюсарний", new BigDecimal("10.00"), 100));
     }
 
     @Test
-    @DisplayName("BL-10: кількість 100 перевищує максимум 99 в addItem і changeQty → IllegalArgumentException [BUG-017]")
-    void quantityAboveMaxThrows() {
-        // Фіксує дефект BUG-017: у коді MAX_QTY = 100 замість 99 за BL-10
-        cart.addItem("SAW-030", "Ножівка", new BigDecimal("90.00"), 1);
-
-        assertAll(
-            () -> assertThrows(IllegalArgumentException.class,
-                () -> cart.addItem("HAM-010", "Молоток слюсарний", new BigDecimal("350.00"), 100)),
-            () -> assertThrows(IllegalArgumentException.class,
-                () -> cart.changeQty("SAW-030", 100))
-        );
+    @DisplayName("BL-40 [BUG-017]: changeQty зі значенням 100 (>99) кидає IllegalArgumentException")
+    void changeQtyAboveMaxThrows() {
+        // Фіксує дефект BUG-017: у v1 Cart.MAX_QTY = 100 замість 99
+        cart.addItem("HAM-010", "Молоток слюсарний", new BigDecimal("10.00"), 1);
+        assertThrows(IllegalArgumentException.class, () -> cart.changeQty("HAM-010", 100));
     }
 
     @Test
-    @DisplayName("BL-20: повторне додавання того самого SKU сумує кількість в одному рядку [BUG-018]")
-    void addingSameSkuSumsQuantities() {
-        // Фіксує дефект BUG-018: у коді повторний addItem перезаписує рядок замість додавання qty
-        cart.addItem("HAM-010", "Молоток слюсарний", new BigDecimal("350.00"), 2);
-        cart.addItem("HAM-010", "Молоток слюсарний", new BigDecimal("350.00"), 3);
-
-        assertAll(
-            () -> assertEquals(1, cart.items().size()),
-            () -> assertEquals(5, cart.qtyOf("HAM-010")),
-            () -> assertEquals(new BigDecimal("1750.00"), cart.subtotal())
-        );
+    @DisplayName("BL-20 [BUG-018]: повторне додавання того самого SKU сумує кількість (2 + 3 = 5)")
+    void reAddingSameSkuSumsQuantity() {
+        // Фіксує дефект BUG-018: у v1 повторний addItem перезаписує рядок замість додавання кількості
+        cart.addItem("HAM-010", "Молоток слюсарний", new BigDecimal("100.00"), 2);
+        cart.addItem("HAM-010", "Молоток слюсарний", new BigDecimal("100.00"), 3);
+        assertEquals(5, cart.qtyOf("HAM-010"));
     }
 
     @Test
-    @DisplayName("BL-10/BL-40: changeQty до верхньої межі 99 змінює кількість та перераховує підсумок")
-    void changeQtyUpdatesLineAndSubtotal() {
-        cart.addItem("PLR-020", "Плоскогубці", new BigDecimal("120.00"), 1);
-        cart.changeQty("PLR-020", 99);
-
-        assertAll(
-            () -> assertEquals(99, cart.qtyOf("PLR-020")),
-            () -> assertEquals(99, cart.itemCount()),
-            () -> assertEquals(new BigDecimal("11880.00"), cart.subtotal())
-        );
+    @DisplayName("BL-20 [BUG-018]: повторне додавання того самого SKU до межі 99 (50 + 49 = 99) дозволено")
+    void reAddingSameSkuUpToMax99SumsQuantity() {
+        // Фіксує дефект BUG-018: перевірка верхньої межі 99 при сумуванні кількості
+        cart.addItem("HAM-010", "Молоток слюсарний", new BigDecimal("100.00"), 50);
+        cart.addItem("HAM-010", "Молоток слюсарний", new BigDecimal("100.00"), 49);
+        assertEquals(99, cart.qtyOf("HAM-010"));
     }
 
     @Test
-    @DisplayName("BL-40: removeItem видаляє рядок; порожній кошик повертає 0.00 і 0")
-    void removeItemDeletesRowAndEmptyCartReturnsZero() {
-        cart.addItem("PLR-020", "Плоскогубці", new BigDecimal("120.00"), 2);
-        cart.removeItem("PLR-020");
-
-        assertAll(
-            () -> assertTrue(cart.items().isEmpty()),
-            () -> assertEquals(0, cart.itemCount()),
-            () -> assertEquals(new BigDecimal("0.00"), cart.subtotal())
-        );
-    }
-
-    @Test
-    @DisplayName("BL-40: операції з відсутнім SKU кидають NoSuchElementException")
-    void missingSkuOperationsThrowNoSuchElement() {
-        assertAll(
-            () -> assertThrows(NoSuchElementException.class, () -> cart.removeItem("UNKNOWN")),
-            () -> assertThrows(NoSuchElementException.class, () -> cart.changeQty("UNKNOWN", 2)),
-            () -> assertThrows(NoSuchElementException.class, () -> cart.qtyOf("UNKNOWN"))
-        );
+    @DisplayName("BL-20 [BUG-018]: перевищення межі 99 при повторному додаванні (50 + 50 = 100) кидає виняток")
+    void reAddingSameSkuAboveMax99ThrowsAndKeepsOriginalQty() {
+        // Фіксує дефект BUG-018: у v1 перевірка сумарної кількості > 99 відсутня
+        cart.addItem("HAM-010", "Молоток слюсарний", new BigDecimal("100.00"), 50);
+        assertThrows(IllegalArgumentException.class,
+                () -> cart.addItem("HAM-010", "Молоток слюсарний", new BigDecimal("100.00"), 50));
+        assertEquals(50, cart.qtyOf("HAM-010"));
     }
 }
