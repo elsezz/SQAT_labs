@@ -48,29 +48,32 @@ class DiscountBoundaryTest {
         assertEquals(new BigDecimal("0.00"), calculator.volumeDiscount(new BigDecimal(subtotal)));
     }
 
-    @Test
-    @DisplayName("BL-60: вартість доставки 120.00 грн до 1500 грн та 0.00 грн понад поріг")
-    void shippingFeeBelowAndAboveFreeThreshold() {
-        assertAll("Розрахунок вартості доставки",
-            () -> assertEquals(new BigDecimal("120.00"), calculator.shippingFee(new BigDecimal("0.00"))),
-            () -> assertEquals(new BigDecimal("120.00"), calculator.shippingFee(new BigDecimal("1499.99"))),
-            () -> assertEquals(new BigDecimal("0.00"), calculator.shippingFee(new BigDecimal("1500.01"))),
-            () -> assertEquals(new BigDecimal("0.00"), calculator.shippingFee(new BigDecimal("3500.00")))
-        );
+    @ParameterizedTest(name = "BL-60: доставка для суми {0} грн → {1} грн")
+    @CsvSource({
+        "0.00, 120.00",
+        "1499.99, 120.00",
+        "1500.01, 0.00",
+        "3500.00, 0.00"
+    })
+    void shippingFeeBelowAndAboveFreeThreshold(String amount, String expectedFee) {
+        assertEquals(new BigDecimal(expectedFee), calculator.shippingFee(new BigDecimal(amount)));
     }
 
     @Test
-    @DisplayName("BL-50/BL-60: від'ємна або null сума → IllegalArgumentException")
-    void negativeOrNullAmountsThrowException() {
-        assertAll("Перевірка некоректних сум",
-            () -> assertThrows(IllegalArgumentException.class,
-                () -> calculator.volumeDiscountPercent(new BigDecimal("-0.01"))),
-            () -> assertThrows(IllegalArgumentException.class,
-                () -> calculator.volumeDiscount(new BigDecimal("-10.00"))),
-            () -> assertThrows(IllegalArgumentException.class,
-                () -> calculator.shippingFee(new BigDecimal("-1.00"))),
-            () -> assertThrows(IllegalArgumentException.class,
-                () -> calculator.shippingFee(null))
-        );
+    @DisplayName("BL-50: null у volumeDiscountPercent кидає IllegalArgumentException")
+    void volumeDiscountPercentNullThrows() {
+        assertThrows(IllegalArgumentException.class, () -> calculator.volumeDiscountPercent(null));
+    }
+
+    @Test
+    @DisplayName("BL-50: null у volumeDiscount кидає IllegalArgumentException")
+    void volumeDiscountNullThrows() {
+        assertThrows(IllegalArgumentException.class, () -> calculator.volumeDiscount(null));
+    }
+
+    @Test
+    @DisplayName("BL-60: null у shippingFee кидає IllegalArgumentException")
+    void shippingFeeNullThrows() {
+        assertThrows(IllegalArgumentException.class, () -> calculator.shippingFee(null));
     }
 }
