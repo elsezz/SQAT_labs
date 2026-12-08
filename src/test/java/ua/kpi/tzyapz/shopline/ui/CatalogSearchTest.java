@@ -19,17 +19,14 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * UI-тести пошуку в каталозі demo Toolshop (сценарії TC-010, TC-011 спринта 3).
- * Автор: Сапронов А. · Рецензент: Новосьолова О.
- * Запуск: mvn test -DexcludedGroups=none -Dtest=CatalogSearchTest
+ * WebDriver UI-тести пошуку та скидання фільтра каталогу (TC-010, TC-011 зі спринта 3).
+ * Автор: Сапронов Анатолій (SDET).
  */
 @Tag("ui")
-@DisplayName("UI · Пошук у каталозі (TC-010, TC-011)")
+@DisplayName("ШопЛайн UI: пошук товарів та очищення пошукового запиту")
 class CatalogSearchTest {
 
-    private static final String BASE_URL = "https://practicesoftwaretesting.com";
-    private static final By SEARCH_QUERY = By.cssSelector("[data-test='search-query']");
-    private static final By PRODUCT_NAME = By.cssSelector("[data-test='product-name']");
+    private static final String BASE_URL = "https://practicesoftwaretesting.com/";
     private WebDriver driver;
     private WebDriverWait wait;
 
@@ -48,46 +45,55 @@ class CatalogSearchTest {
         }
     }
 
-    private void search(String text) {
-        driver.get(BASE_URL);
-        wait.until(ExpectedConditions.numberOfElementsToBeMoreThan(PRODUCT_NAME, 1));
-        WebElement query = wait.until(ExpectedConditions.visibilityOfElementLocated(SEARCH_QUERY));
-        query.clear();
-        query.sendKeys(text);
-        driver.findElement(By.cssSelector("[data-test='search-submit']")).click();
-    }
-
     @Test
-    @DisplayName("TC-010 (F-60): пошук без збігів показує повідомлення про відсутність товарів")
+    @DisplayName("TC-010: пошук без збігів за запитом zzqq показує заголовок і повідомлення про відсутність товарів")
     void searchWithNoMatchesShowsEmptyMessage() {
-        search("qqzzxx404");
+        driver.get(BASE_URL);
+        WebElement searchInput = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(By.cssSelector("[data-test='search-query']")));
+        searchInput.sendKeys("zzqq");
+        driver.findElement(By.cssSelector("[data-test='search-submit']")).click();
 
-        String message = wait.until(ExpectedConditions
-            .visibilityOfElementLocated(By.cssSelector("[data-test='no-results']"))).getText();
-        List<WebElement> products = driver.findElements(PRODUCT_NAME);
+        WebElement caption = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(By.cssSelector("[data-test='search-caption']")));
+        WebElement noResults = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(By.cssSelector("[data-test='no-results']")));
+        List<WebElement> productCards = driver.findElements(By.cssSelector("a[data-test^='product-']"));
 
-        assertAll(
-            () -> assertTrue(message.contains("There are no products found."), "Отримано текст: " + message),
-            () -> assertTrue(products.isEmpty(), "Знайдено карток: " + products.size())
+        assertAll("Крок 3: результат пошуку без збігів",
+            () -> assertEquals("Searched for: zzqq", caption.getText().trim()),
+            () -> assertTrue(productCards.isEmpty(), "Картки товарів мають бути відсутні"),
+            () -> assertTrue(noResults.getText().contains("There are no products found."))
         );
     }
 
     @Test
-    @DisplayName("TC-011 (F-60): кнопка X очищує пошук і відновлює повний каталог")
-    void clearSearchButtonRestoresFullCatalog() {
-        search("Pliers");
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("[data-test='search-caption']")));
+    @DisplayName("TC-011: кнопка X очищає запит hammer і повертає повний каталог з Combination Pliers")
+    void clearSearchRestoresFullCatalog() {
+        driver.get(BASE_URL);
+        WebElement searchInput = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(By.cssSelector("[data-test='search-query']")));
+        searchInput.sendKeys("hammer");
+        driver.findElement(By.cssSelector("[data-test='search-submit']")).click();
+
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(
+                By.cssSelector("[data-test='search-caption']"), "Searched for: hammer"));
 
         driver.findElement(By.cssSelector("[data-test='search-reset']")).click();
-        wait.until(d -> d.findElements(By.cssSelector("[data-test='search-caption']")).isEmpty()
-            && d.findElements(PRODUCT_NAME).size() > 1);
 
-        String queryValue = driver.findElement(SEARCH_QUERY).getAttribute("value");
-        int productCount = driver.findElements(PRODUCT_NAME).size();
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector("[data-test='search-caption']")));
+        List<WebElement> names = wait.until(d -> {
+            List<WebElement> found = d.findElements(By.cssSelector("[data-test='product-name']"));
+            return !found.isEmpty() && "Combination Pliers".equals(found.get(0).getText().trim()) ? found : null;
+        });
+        WebElement pagination = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(By.cssSelector("ul.pagination")));
 
-        assertAll(
-            () -> assertEquals("", queryValue),
-            () -> assertTrue(productCount > 1, "Карток у каталозі: " + productCount)
+        assertAll("Крок 3: відновлення повного каталогу після натискання X",
+            () -> assertEquals("", searchInput.getAttribute("value")),
+            () -> assertTrue(driver.findElements(By.cssSelector("[data-test='search-caption']")).isEmpty()),
+            () -> assertEquals("Combination Pliers", names.get(0).getText().trim()),
+            () -> assertTrue(pagination.isDisplayed(), "Посторінкова навігація має відображатися")
         );
     }
 }
