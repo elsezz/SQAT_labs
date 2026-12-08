@@ -1,0 +1,44 @@
+name: Maven tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Unit tests
+        run: mvn -B clean test -Dmaven.test.failure.ignore=true | tee unit.log
+
+      - name: Unit and UI tests
+        run: mvn -B test -DexcludedGroups=none -Dmaven.test.failure.ignore=true | tee full.log
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## mvn clean test"
+            echo '```'
+            grep -E "Tests run:|FAIL" unit.log | tail -20
+            echo '```'
+            echo "## mvn test -DexcludedGroups=none"
+            echo '```'
+            grep -E "Tests run:|FAIL" full.log | tail -25
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
