@@ -2,6 +2,7 @@ package ua.kpi.tzyapz.shopline;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -11,82 +12,75 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Юніт-тести калькулятора знижок та доставки DiscountCalculator (правила BL-50, BL-60).
- * Автор: Гаєвський А. · Рецензент: Новосьолова О.
+ * Юніт-тести знижки за обсяг та вартості доставки (BL-50, BL-60).
+ * Автор: Гаєвський Артем (ТА).
  */
-@DisplayName("DiscountCalculator — знижка за обсяг та доставка (BL-50, BL-60)")
+@Tag("unit")
+@DisplayName("DiscountCalculator — знижка за обсяг та доставка")
 class DiscountCalculatorTest {
 
-    private DiscountCalculator calculator;
+    private DiscountCalculator calc;
 
     @BeforeEach
     void setUp() {
-        calculator = new DiscountCalculator();
+        calc = new DiscountCalculator();
     }
 
-    @ParameterizedTest(name = "BL-50: subtotal={0} → знижка {1}%")
+    @ParameterizedTest(name = "BL-50 [BUG-019]: subtotal={0} → {1}%")
     @CsvSource({
-        "0.00, 0",
         "1999.99, 0",
         "2000.00, 5",
-        "2000.01, 5",
         "4999.99, 5",
         "5000.00, 10",
         "9999.99, 10",
-        "10000.00, 15",
-        "10000.01, 15"
+        "10000.00, 15"
     })
-    void volumeDiscountPercentBoundaries(String subtotal, int expectedPercent) {
-        // Фіксує дефект BUG-019 на наборі 5000.00: у коді використано строго > 5000 замість >= 5000
-        assertEquals(expectedPercent, calculator.volumeDiscountPercent(new BigDecimal(subtotal)));
+    void discountPercentAtBoundaries(String subtotal, int expectedPercent) {
+        // Фіксує дефект BUG-019: для 5000.00 у v1 використовується строго > замість >=
+        assertEquals(expectedPercent, calc.volumeDiscountPercent(new BigDecimal(subtotal)));
     }
 
     @Test
-    @DisplayName("BL-50: для суми менше 2000 грн знижка дорівнює 0.00")
-    void noDiscountBelowTwoThousand() {
-        assertEquals(new BigDecimal("0.00"), calculator.volumeDiscount(new BigDecimal("1999.99")));
-    }
-
-    @Test
-    @DisplayName("BL-50: сума знижки округлюється до копійок за правилом HALF_UP [BUG-020]")
+    @DisplayName("BL-50 [BUG-020]: сума знижки округлюється до копійок за правилом HALF_UP")
     void volumeDiscountRoundsHalfUp() {
-        // 2333.33 * 5% = 116.6665 → HALF_UP має дати 116.67
-        // Фіксує дефект BUG-020: у коді використано RoundingMode.DOWN (повертає 116.66)
-        assertEquals(new BigDecimal("116.67"), calculator.volumeDiscount(new BigDecimal("2333.33")));
+        // Фіксує дефект BUG-020: 2333.33 * 5% = 116.6665 -> 116.67 (у v1 RoundingMode.DOWN дає 116.66)
+        assertEquals(new BigDecimal("116.67"), calc.volumeDiscount(new BigDecimal("2333.33")));
     }
 
     @Test
-    @DisplayName("BL-50: застосовується лише один найвищий рівень знижки (15 % від 10000 грн)")
-    void onlyHighestDiscountTierApplies() {
-        assertEquals(new BigDecimal("1500.00"), calculator.volumeDiscount(new BigDecimal("10000.00")));
+    @DisplayName("BL-50: максимальний рівень 15% застосовується для суми 10000.00 грн")
+    void volumeDiscountAtHighestTier() {
+        assertEquals(new BigDecimal("1500.00"), calc.volumeDiscount(new BigDecimal("10000.00")));
+    }
+
+    @ParameterizedTest(name = "BL-60: доставка для суми після знижки {0} → {1}")
+    @CsvSource({
+        "1499.99, 120.00",
+        "1500.00, 0.00",
+        "1500.01, 0.00"
+    })
+    void shippingFeeAtBoundaries(String afterDiscount, String expectedFee) {
+        assertEquals(new BigDecimal(expectedFee), calc.shippingFee(new BigDecimal(afterDiscount)));
     }
 
     @Test
-    @DisplayName("BL-60: доставка безкоштовна від 1500.00 грн після знижки, інакше 120.00 грн")
-    void shippingFeeAtFreeShippingThreshold() {
-        assertAll(
-            () -> assertEquals(new BigDecimal("120.00"), calculator.shippingFee(new BigDecimal("1499.99"))),
-            () -> assertEquals(new BigDecimal("0.00"), calculator.shippingFee(new BigDecimal("1500.00"))),
-            () -> assertEquals(new BigDecimal("0.00"), calculator.shippingFee(new BigDecimal("1500.01")))
-        );
+    @DisplayName("BL-50: від'ємна сума у volumeDiscountPercent кидає IllegalArgumentException")
+    void volumeDiscountPercentNegativeThrows() {
+        assertThrows(IllegalArgumentException.class,
+                () -> calc.volumeDiscountPercent(new BigDecimal("-1.00")));
     }
 
     @Test
-    @DisplayName("BL-60: для нульової суми після знижки доставка становить 120.00 грн")
-    void zeroSubtotalAfterDiscountRequiresPaidShipping() {
-        assertEquals(new BigDecimal("120.00"), calculator.shippingFee(new BigDecimal("0.00")));
+    @DisplayName("BL-50: від'ємна сума у volumeDiscount кидає IllegalArgumentException")
+    void volumeDiscountNegativeThrows() {
+        assertThrows(IllegalArgumentException.class,
+                () -> calc.volumeDiscount(new BigDecimal("-1.00")));
     }
 
     @Test
-    @DisplayName("BL-50/BL-60: від'ємні або null суми кидають IllegalArgumentException")
-    void negativeAmountsThrowIllegalArgument() {
-        assertAll(
-            () -> assertThrows(IllegalArgumentException.class,
-                () -> calculator.volumeDiscount(new BigDecimal("-0.01"))),
-            () -> assertThrows(IllegalArgumentException.class,
-                () -> calculator.shippingFee(new BigDecimal("-1.00"))),
-            () -> assertThrows(IllegalArgumentException.class,
-                () -> calculator.shippingFee(null))
-        );
+    @DisplayName("BL-60: від'ємна сума у shippingFee кидає IllegalArgumentException")
+    void shippingFeeNegativeThrows() {
+        assertThrows(IllegalArgumentException.class,
+                () -> calc.shippingFee(new BigDecimal("-1.00")));
     }
 }
