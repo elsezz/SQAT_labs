@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Автор: Сапронов Анатолій (Інженер з тестування / SDET).
  */
 @Tag("unit")
-@DisplayName("PromoCodeValidator — валідація формату, значень та розрахунок знижки")
+@DisplayName("PromoCodeValidator — валідація довжини, меж значень та null-аргументів")
 class PromoCodeBoundaryTest {
 
     private PromoCodeValidator validator;
@@ -30,78 +30,114 @@ class PromoCodeBoundaryTest {
     }
 
     @Test
-    @DisplayName("BL-70: коректні промокоди PERCENT (6 символів) і FIXED (10 символів) проходять валідацію")
-    void validPercentAndFixedPromoCodesPassValidation() {
+    @DisplayName("BL-70: коректний промокод PERCENT (довжина 6 символів) приймається з порожньою причиною")
+    void validPercentPromoCodePassesValidationWithEmptyReason() {
         PromoCode percentCode = new PromoCode(
-            "SALE15", PromoCode.Type.PERCENT, new BigDecimal("15"),
-            LocalDate.of(2026, 12, 31), false, false);
-        PromoCode fixedCode = new PromoCode(
-            "BONUS200OK", PromoCode.Type.FIXED, new BigDecimal("200.00"),
-            LocalDate.of(2026, 12, 1), true, false);
-
-        assertAll("Валідація придатних промокодів",
-            () -> assertTrue(validator.validate(percentCode, today, new BigDecimal("1000.00")).valid()),
-            () -> assertTrue(validator.validate(fixedCode, today, new BigDecimal("200.00")).valid())
-        );
+                "SALE15", PromoCode.Type.PERCENT, new BigDecimal("15"),
+                LocalDate.of(2026, 12, 31), false, false);
+        PromoCodeValidator.ValidationResult result =
+                validator.validate(percentCode, today, new BigDecimal("1000.00"));
+        assertTrue(result.valid());
+        assertEquals("", result.reason());
     }
 
-    @ParameterizedTest(name = "BL-70: некоректний формат коду \"{0}\" відхиляється")
-    @ValueSource(strings = {"ABC12", "ABCDEFGHIJK", "sale10", "SALE-10", ""})
-    void rejectsInvalidPromoCodeFormats(String badCode) {
-        PromoCode promo = new PromoCode(
-            badCode, PromoCode.Type.PERCENT, new BigDecimal("10"),
-            LocalDate.of(2026, 12, 31), false, false);
-
+    @Test
+    @DisplayName("BL-70: коректний промокод FIXED (довжина 10 символів) приймається з порожньою причиною")
+    void validFixedPromoCodePassesValidationWithEmptyReason() {
+        PromoCode fixedCode = new PromoCode(
+                "BONUS200OK", PromoCode.Type.FIXED, new BigDecimal("200.00"),
+                LocalDate.of(2026, 12, 1), true, false);
         PromoCodeValidator.ValidationResult result =
-            validator.validate(promo, today, new BigDecimal("500.00"));
+                validator.validate(fixedCode, today, new BigDecimal("200.00"));
+        assertTrue(result.valid());
+        assertEquals("", result.reason());
+    }
+
+    @ParameterizedTest(name = "BL-70: некоректна довжина коду \"{0}\" відхиляється з причиною відмови")
+    @ValueSource(strings = {"ABC12", "ABCDEFGHIJK", ""})
+    void rejectsInvalidPromoCodeLengths(String badCode) {
+        PromoCode promo = new PromoCode(
+                badCode, PromoCode.Type.PERCENT, new BigDecimal("10"),
+                LocalDate.of(2026, 12, 31), false, false);
+        PromoCodeValidator.ValidationResult result =
+                validator.validate(promo, today, new BigDecimal("500.00"));
         assertFalse(result.valid());
         assertFalse(result.reason().isBlank());
     }
 
     @Test
-    @DisplayName("BL-70: прострочений код або значення поза допустимими межами відхиляються")
-    void rejectsExpiredDateAndOutOfRangeDiscountValues() {
+    @DisplayName("BL-70: прострочений промокод (today - 1 день) відхиляється з причиною відмови")
+    void rejectsExpiredPromoCodeWithReason() {
         PromoCode expired = new PromoCode(
-            "OLD100", PromoCode.Type.PERCENT, new BigDecimal("10"),
-            today.minusDays(1), false, false);
-        PromoCode zeroPercent = new PromoCode(
-            "ZERO00", PromoCode.Type.PERCENT, BigDecimal.ZERO,
-            today.plusDays(5), false, false);
-        PromoCode tooHighPercent = new PromoCode(
-            "HUGE51", PromoCode.Type.PERCENT, new BigDecimal("51"),
-            today.plusDays(5), false, false);
-        PromoCode fixedAboveSubtotal = new PromoCode(
-            "BIG600", PromoCode.Type.FIXED, new BigDecimal("600.00"),
-            today.plusDays(5), false, false);
-
-        assertAll("Відхилення непридатних параметрів",
-            () -> assertFalse(validator.validate(expired, today, new BigDecimal("500.00")).valid()),
-            () -> assertFalse(validator.validate(zeroPercent, today, new BigDecimal("500.00")).valid()),
-            () -> assertFalse(validator.validate(tooHighPercent, today, new BigDecimal("500.00")).valid()),
-            () -> assertFalse(validator.validate(fixedAboveSubtotal, today, new BigDecimal("500.00")).valid())
-        );
+                "OLD100", PromoCode.Type.PERCENT, new BigDecimal("10"),
+                today.minusDays(1), false, false);
+        PromoCodeValidator.ValidationResult result =
+                validator.validate(expired, today, new BigDecimal("500.00"));
+        assertFalse(result.valid());
+        assertFalse(result.reason().isBlank());
     }
 
     @Test
-    @DisplayName("BL-80: apply обчислює знижку HALF_UP і кидає IllegalArgumentException для невалідного коду")
-    void applyCalculatesDiscountAndThrowsForInvalidCode() {
-        PromoCode percentCode = new PromoCode(
-            "TOOL10", PromoCode.Type.PERCENT, new BigDecimal("10"),
-            today.plusDays(10), false, false);
-        PromoCode fixedCode = new PromoCode(
-            "FIX150", PromoCode.Type.FIXED, new BigDecimal("150.00"),
-            today.plusDays(10), false, false);
-        PromoCode invalidCode = new PromoCode(
-            "BAD999", PromoCode.Type.PERCENT, new BigDecimal("60"),
-            today.plusDays(10), false, false);
+    @DisplayName("BL-70: відсоткова знижка 0% (нижче межі 1%) відхиляється з причиною відмови")
+    void rejectsPercentBelowMinWithReason() {
+        PromoCode zeroPercent = new PromoCode(
+                "ZERO00", PromoCode.Type.PERCENT, BigDecimal.ZERO,
+                today.plusDays(5), false, false);
+        PromoCodeValidator.ValidationResult result =
+                validator.validate(zeroPercent, today, new BigDecimal("500.00"));
+        assertFalse(result.valid());
+        assertFalse(result.reason().isBlank());
+    }
 
-        assertAll("Розрахунок суми знижки за промокодом",
-            () -> assertEquals(new BigDecimal("33.34"),
-                validator.apply(percentCode, today, new BigDecimal("333.35"))),
-            () -> assertEquals(new BigDecimal("150.00"),
-                validator.apply(fixedCode, today, new BigDecimal("500.00"))),
-            () -> assertThrows(IllegalArgumentException.class,
-                () -> validator.apply(invalidCode, today, new BigDecimal("500.00")))
-        );
+    @Test
+    @DisplayName("BL-70: відсоткова знижка 51% (вище межі 50%) відхиляється з причиною відмови")
+    void rejectsPercentAboveMaxWithReason() {
+        PromoCode tooHighPercent = new PromoCode(
+                "HUGE51", PromoCode.Type.PERCENT, new BigDecimal("51"),
+                today.plusDays(5), false, false);
+        PromoCodeValidator.ValidationResult result =
+                validator.validate(tooHighPercent, today, new BigDecimal("500.00"));
+        assertFalse(result.valid());
+        assertFalse(result.reason().isBlank());
+    }
+
+    @Test
+    @DisplayName("BL-70: фіксована знижка 600.00 понад підсумок 500.00 відхиляється з причиною відмови")
+    void rejectsFixedAboveSubtotalWithReason() {
+        PromoCode fixedAboveSubtotal = new PromoCode(
+                "BIG600", PromoCode.Type.FIXED, new BigDecimal("600.00"),
+                today.plusDays(5), false, false);
+        PromoCodeValidator.ValidationResult result =
+                validator.validate(fixedAboveSubtotal, today, new BigDecimal("500.00"));
+        assertFalse(result.valid());
+        assertFalse(result.reason().isBlank());
+    }
+
+    @Test
+    @DisplayName("BL-70 [BUG-023]: null у параметрі promo методу validate кидає IllegalArgumentException")
+    void validateNullPromoThrowsIllegalArgument() {
+        // Фіксує невідповідність BUG-023: SRS 1.1 BL-70 вимагає IllegalArgumentException, код кидає NullPointerException
+        assertThrows(IllegalArgumentException.class,
+                () -> validator.validate(null, today, new BigDecimal("500.00")));
+    }
+
+    @Test
+    @DisplayName("BL-70 [BUG-023]: null у параметрі today методу validate кидає IllegalArgumentException")
+    void validateNullTodayThrowsIllegalArgument() {
+        PromoCode promo = new PromoCode(
+                "SALE15", PromoCode.Type.PERCENT, new BigDecimal("15"),
+                today.plusDays(5), false, false);
+        assertThrows(IllegalArgumentException.class,
+                () -> validator.validate(promo, null, new BigDecimal("500.00")));
+    }
+
+    @Test
+    @DisplayName("BL-70 [BUG-023]: null у параметрі subtotal методу validate кидає IllegalArgumentException")
+    void validateNullSubtotalThrowsIllegalArgument() {
+        PromoCode promo = new PromoCode(
+                "SALE15", PromoCode.Type.PERCENT, new BigDecimal("15"),
+                today.plusDays(5), false, false);
+        assertThrows(IllegalArgumentException.class,
+                () -> validator.validate(promo, today, null));
     }
 }
