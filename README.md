@@ -8,7 +8,7 @@
 
 | Учасник | GitHub | Роль у Спринті 5 | Основні артефакти |
 |---|---|---|---|
-| **Гаєвський Артем** | — | Інженер-тестувальник (ІТ) | Регресійний прогін (120 тестів), `regression-log.xlsx`, верифікація дефектів та `BUG-024` у GitHub Issues |
+| **Гаєвський Артем** | @Fanaiz778 | Інженер-тестувальник (ІТ) | Регресійний прогін (120 тестів), `regression-log.xlsx`, верифікація дефектів та `BUG-024` у GitHub Issues |
 | **Новосьолова Олександра** | `@elsezz` | Керівник тестування (КТ) | `regression-plan.md`, `quality-report.docx`, `quality-report.pdf`, `presentation.pdf` |
 | **Пінчук Катерина** | `@anthro69` | Тест-аналітик (ТА) | `traceability-matrix.xlsx` (41 вимога `SRS v1.1`), `coverage-audit.md` |
 | **Сапронов Анатолій** | `@anatolijsapronov299-jpg` | Скрам-майстер (СМ) | `tasks-sprint5.md`, `retro-semester.md`, `charter.md`, `README.md` |
