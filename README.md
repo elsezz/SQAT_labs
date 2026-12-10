@@ -1,45 +1,73 @@
-# ШопЛайн (ShopLine) — Проєкт із забезпечення якості ПЗ (Команда С)
+# Команда С — автотести продукту «ШопЛайн»
 
-Репозиторій містить повний комплект тестової документації, автотестів, журналів прогонів та фінальний звіт про якість інтернет-магазину товарів для саду та городу **«ШопЛайн»** (`v2.0.0`), виконаний **Командою С (група ФБ-45)** у межах дисципліни *«Технології забезпечення якості програмних засобів»*.
+Дисципліна «Технології забезпечення якості програмних засобів», командний формат, група ФБ-45.  
+Продукт: П1 «ШопЛайн» (slug `shopline`). Demo-застосунок: https://practicesoftwaretesting.com  
+Посилання на Досьє якості (папка команди): https://github.com/elsezz/SQAT_labs/tree/main/docs
 
----
+## Склад команди і ролі у спринтах 4–5
 
-## 1. Склад Команди С та ролі у Спринті 5
+| ПІБ | GitHub | Роль С4 | Роль С5 |
+|-----|--------|---------|---------|
+| Новосьолова Олександра | @elsezz | Скрам-майстер / рецензент | Керівник тестування |
+| Пінчук Катерина | @anthro69 | Керівник тестування | Тест-аналітик |
+| Сапронов Анатолій | @anatolijsapronov299-jpg | Інженер з тестування | Скрам-майстер / рецензент |
+| Гаєвський Артем | @Fanaiz778 | Тест-аналітик | Інженер з тестування |
 
-| Учасник | GitHub | Роль у Спринті 5 | Основні артефакти |
-|---|---|---|---|
-| **Гаєвський Артем** | @Fanaiz778 | Інженер-тестувальник (ІТ) | Регресійний прогін (120 тестів), `regression-log.xlsx`, верифікація дефектів та `BUG-024` у GitHub Issues |
-| **Новосьолова Олександра** | `@elsezz` | Керівник тестування (КТ) | `regression-plan.md`, `quality-report.docx`, `quality-report.pdf`, `presentation.pdf` |
-| **Пінчук Катерина** | `@anthro69` | Тест-аналітик (ТА) | `traceability-matrix.xlsx` (41 вимога `SRS v1.1`), `coverage-audit.md` |
-| **Сапронов Анатолій** | `@anatolijsapronov299-jpg` | Скрам-майстер (СМ) | `tasks-sprint5.md`, `retro-semester.md`, `charter.md`, `README.md` |
+## Вимоги до середовища
 
----
+- JDK 17 (Temurin), Maven 3.9, Chrome (драйвер встановлює Selenium Manager)
+- JUnit 5 (Jupiter 5.10.2), Selenium 4 (selenium-java 4.21.0) — підтягуються з `pom.xml`
 
-## 2. Підсумки Спринту 5 та вердикт якості (`v2.0.0`)
+## Як зібрати і запустити
 
-### Статус релізу: `NO-GO`
+```
+git clone https://github.com/elsezz/SQAT_labs.git
+cd SQAT_labs
+mvn clean test                     # юніт-тести модуля (76 запусків), UI-тести виключено тегом ui
+mvn test -Dgroups=ui               # лише WebDriver-сценарії (7 тестів, Chrome headless)
+mvn test -DexcludedGroups=none     # усі тести разом (83 запуски)
+```
 
-За результатами регресійного тестування оновленого модуля **«ШопЛайн» `v2.0.0`** реліз **не рекомендовано до випуску в продакшн** через виявлення критичної регресії та неповне усунення дефектів попередньої версії.
+Звіти Surefire: `target/surefire-reports/`. Модуль бізнес-логіки: версія v1 (спринт 4) / v2 (спринт 5) — див. розділ «Версії».
 
-### Ключові метрики Спринту 5
-* **Загальний обсяг регресійного прогону:** `120` перевірок (`37` ручних тест-кейсів + `76` модульних юніт-тестів + `7` UI-автотестів).
-* **Покриття вимог специфікації `SRS v1.1`:** `41 / 41` (`100%`).
-* **Загальна кількість зареєстрованих дефектів за семестр:** `24` (`BUG-001` – `BUG-024`):
-  * **Закрито після верифікації на `v2.0.0` (`Closed / Verified`):** `4` (`BUG-017`, `BUG-018`, `BUG-019`, `BUG-022`).
-  * **Перевідкрито (`Reopened`):** `3` (`BUG-020` — округлення сум, `BUG-021` — валідація дат, `BUG-023` — нульові значення).
-  * **Нова регресія (`Open (Regression)`):** `1` (`BUG-024` — помилкове нарахування платної доставки при сумі замовлення рівно `1500 грн`).
-  * **Відкриті дефекти базового demo-стенду (`Open`):** `16` (`BUG-001` – `BUG-016`).
+## Структура
 
----
+```
+src/main/java/ua/kpi/tzyapz/shopline/      модуль бізнес-логіки (v2.0.0; v1.0.0 — тег v1-sprint4)
+src/test/java/ua/kpi/tzyapz/shopline/      юніт-тести JUnit 5: 6 класів, 50 методів
+src/test/java/ua/kpi/tzyapz/shopline/ui/   WebDriver-сценарії: LoginTest, CatalogSearchTest, CartUiTest
+selenium-ide/                              записи Selenium IDE (.side) та експорт
+docs/                                      Досьє якості: спринти 1–5, журнал регресії, матриця, звіт
+```
 
-## 3. Навігація артефактами Спринту 5
+## Що покрито
 
-* `docs/sprint5/regression-plan.md` — План регресійного тестування та критерії `Go / No-Go`.
-* `docs/sprint5/regression-log.xlsx` — Журнал виконання 120 регресійних тестів та результати верифікації багів.
-* `docs/sprint5/traceability-matrix.xlsx` — Матриця простежуваності для 41 активної вимоги `SRS v1.1`.
-* `docs/sprint5/coverage-audit.md` — Аудит тестового покриття вимог.
-* `docs/sprint5/quality-report.docx` / `.pdf` — Фінальний звіт про якість продукту.
-* `docs/sprint5/presentation.pdf` — Презентація захисту проєкту (10 слайдів).
-* `docs/sprint5/tasks-sprint5.md` — Таблиця задач команди та чек-лист DoD.
-* `docs/sprint5/retro-semester.md` — Підсумкова ретроспектива семестру (Спринти 1–5).
-* `docs/team/charter.md` — Статут Команди С та матриця ротації ролей.
+Повна матриця «тест → вимога → автор» — `docs/sprint4/coverage-matrix.md` (50 юніт-методів і 7 UI-тестів); зведення:
+
+| Тест | Вимога SRS | Тест-кейс | Автор |
+|------|-----------|-----------|-------|
+| `CartTest` (7 методів) | BL-10, BL-20, BL-40 | — | @Fanaiz778 |
+| `CartBoundaryTest` (10 методів, 12 запусків) | BL-10, BL-40 | — | @anthro69 |
+| `DiscountCalculatorTest` (7 методів, 14 запусків) | BL-50, BL-60 | — | @Fanaiz778 |
+| `DiscountBoundaryTest` (6 методів, 18 запусків) | BL-50, BL-60 | — | @elsezz |
+| `PromoCodeValidatorTest` (10 методів, 13 запусків) | BL-70, BL-80 | — | @Fanaiz778 |
+| `PromoCodeBoundaryTest` (10 методів, 12 запусків) | BL-70 | — | @anatolijsapronov299-jpg |
+| `LoginTest.validCustomerLoginOpensAccountAndSignsOut` | F-20 | TC-001 | @anatolijsapronov299-jpg |
+| `LoginTest.invalidPasswordShowsErrorMessage` | F-20 | TC-002 | @anatolijsapronov299-jpg |
+| `LoginTest.emptyLoginFormShowsFieldErrors` | GUI-50 | TC-036 | @anatolijsapronov299-jpg |
+| `CatalogSearchTest.searchWithNoMatchesShowsEmptyMessage` | F-60 | TC-010 | @anatolijsapronov299-jpg |
+| `CatalogSearchTest.clearSearchRestoresFullCatalog` | F-60 | TC-011 | @anatolijsapronov299-jpg |
+| `CartUiTest.addAndReAddProductUpdatesQuantityAndTotal` | F-90 | TC-022 | @anatolijsapronov299-jpg |
+| `CartUiTest.cartTableRecalculatesAndDeletesItems` | F-100, GUI-70 | TC-023 | @anatolijsapronov299-jpg |
+
+## Дефекти
+
+Реєстр — у GitHub Issues цього репозиторію: https://github.com/elsezz/SQAT_labs/issues (мітки `severity:*`, `priority:*`, `status:*`; 24 дефекти `BUG-001`…`BUG-024`).
+Шаблон звіту: `.github/ISSUE_TEMPLATE/bug_report.md`.
+
+## Версії
+
+- v1 — спринт 4: тег `v1-sprint4`, результат `mvn test`: 64 passed / 12 failed (дефекти `BUG-017`…`BUG-023`); звіти — `docs/sprint5/surefire-v1/`
+- v2 — спринт 5: тег `v2-sprint5`, результат `mvn test`: 70 passed / 6 failed (Reopened `BUG-020`, `BUG-021`, `BUG-023`; регресія `BUG-024`); звіти — `docs/sprint5/surefire-v2/`, журнал регресії — `docs/sprint5/regression-log.xlsx`
+
+Підсумок спринту 5 — `docs/sprint5/quality-report.pdf`: регресія 121 перевірки, pass rate 82,6 %, покриття вимог 82,9 %, рішення **NO-GO**.
