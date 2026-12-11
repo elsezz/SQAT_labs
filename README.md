@@ -67,7 +67,7 @@ docs/                                      Досьє якості: спринт
 
 ## Версії
 
-- v1 — спринт 4: тег `v1-sprint4`, результат `mvn test`: 64 passed / 12 failed (дефекти `BUG-017`…`BUG-023`); звіти — `docs/sprint5/surefire-v1/`
-- v2 — спринт 5: тег `v2-sprint5`, результат `mvn test`: 70 passed / 6 failed (Reopened `BUG-020`, `BUG-021`, `BUG-023`; регресія `BUG-024`); звіти — `docs/sprint5/surefire-v2/`, журнал регресії — `docs/sprint5/regression-log.xlsx`
+- v1 — спринт 4: тег `v1-sprint4`, результат `mvn test`: 64 passed / 12 failed (дефекти `BUG-017`…`BUG-023`); `mvn test -DexcludedGroups=none`: 83 запуски, 12 failures, 2 errors (`CartUiTest`, TimeoutException на `.toast-body`); звіти — `docs/sprint5/surefire-v1/`
+- v2 — спринт 5: тег `v2-sprint5`, результат `mvn test`: 70 passed / 6 failed (Reopened `BUG-020`, `BUG-021`, `BUG-023`; регресія `BUG-024`); `mvn test -DexcludedGroups=none`: 83 запуски, 6 failures, 2 errors (ті самі 2 UI-тести `CartUiTest`); звіти — `docs/sprint5/surefire-v2/`, журнал регресії — `docs/sprint5/regression-log.xlsx`
 
-Підсумок спринту 5 — `docs/sprint5/quality-report.pdf`: регресія 121 перевірки, pass rate 82,6 %, покриття вимог 82,9 %, рішення **NO-GO**.
+Підсумок спринту 5 — `docs/sprint5/quality-report.pdf`: регресія 121 перевірки, pass rate 82,4 % (98 / 119; 2 UI-тести Blocked), покриття вимог 82,9 %, рішення **NO-GO**.
