@@ -140,4 +140,18 @@ class PromoCodeBoundaryTest {
         assertThrows(IllegalArgumentException.class,
                 () -> validator.validate(promo, today, null));
     }
+
+    @Test
+    @DisplayName("BL-70 [BUG-023]: apply з null-аргументом кидає IllegalArgumentException")
+    void applyNullArgumentsThrowIllegalArgument() {
+        PromoCode promo = new PromoCode(
+                "SALE15", PromoCode.Type.PERCENT, new BigDecimal("15"),
+                today.plusDays(5), false, false);
+        assertThrows(IllegalArgumentException.class,
+                () -> validator.apply(null, today, new BigDecimal("500.00")));
+        assertThrows(IllegalArgumentException.class,
+                () -> validator.apply(promo, null, new BigDecimal("500.00")));
+        assertThrows(IllegalArgumentException.class,
+                () -> validator.apply(promo, today, null));
+    }
 }

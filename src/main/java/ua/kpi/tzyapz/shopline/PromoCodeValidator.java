@@ -3,7 +3,6 @@ package ua.kpi.tzyapz.shopline;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
@@ -39,9 +38,15 @@ public class PromoCodeValidator {
      * @return результат із причиною відмови
      */
     public ValidationResult validate(PromoCode promo, LocalDate today, BigDecimal subtotal) {
-        Objects.requireNonNull(promo, "promo");
-        Objects.requireNonNull(today, "today");
-        Objects.requireNonNull(subtotal, "subtotal");
+        if (promo == null) {
+            throw new IllegalArgumentException("Промокод не може бути порожнім");
+        }
+        if (today == null) {
+            throw new IllegalArgumentException("Поточна дата не може бути порожньою");
+        }
+        if (subtotal == null) {
+            throw new IllegalArgumentException("Проміжний підсумок не може бути порожнім");
+        }
         if (promo.code() == null || !FORMAT.matcher(promo.code()).matches()) {
             return ValidationResult.fail("Невірний формат промокоду");
         }
